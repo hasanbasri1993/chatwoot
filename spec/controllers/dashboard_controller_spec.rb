@@ -18,6 +18,17 @@ describe '/app/login', type: :request do
     end
   end
 
+  context 'with an installation pricing plan env override' do
+    it 'renders the env plan even when the stored config disagrees' do
+      create(:installation_config, name: 'INSTALLATION_PRICING_PLAN', value: 'community')
+
+      with_modified_env INSTALLATION_PRICING_PLAN: 'enterprise' do
+        get '/app/login'
+        expect(response.body).to include "enterprisePlanName: 'enterprise'"
+      end
+    end
+  end
+
   context 'with non-HTML format' do
     it 'returns not acceptable for JSON with error message' do
       get '/app/login', headers: { 'Accept' => 'application/json' }
